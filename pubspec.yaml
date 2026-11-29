@@ -58,14 +58,14 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
 
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
- 
+
   assets:
     - assets/data/
-    
+    - assets/data/indonesia/provinces.json
+    - assets/data/indonesia/regencies.json
+    - assets/data/indonesia/districts.json
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
