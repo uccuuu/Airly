@@ -172,10 +172,10 @@ class _MapPageState extends State<MapPage> {
     setState(() {
       _locationLoading = false;
       _selectedLocation = fallback;
-      _zoom = 10;
+      _zoom = 12;
     });
 
-    _moveMapTo(LatLng(fallback.latitude, fallback.longitude), 10);
+    _moveMapTo(LatLng(fallback.latitude, fallback.longitude), 12);
 
     _loadSelectedLocation(fallback);
 
@@ -372,7 +372,7 @@ class _MapPageState extends State<MapPage> {
       return aDistance.compareTo(bDistance);
     });
 
-    const maxRequestsPerUpdate = 20;
+    const maxRequestsPerUpdate = 10;
     final batch = pending.take(maxRequestsPerUpdate).toList();
 
     for (final marker in batch) {
