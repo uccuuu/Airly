@@ -9,6 +9,8 @@ import '../models/air_quality_model.dart';
 import '../models/location_model.dart';
 import '../services/air_quality_service.dart';
 import '../services/geocoding_service.dart';
+import '../models/map_city.dart';
+import '../services/map_marker_service.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
@@ -25,10 +27,6 @@ class _MapPageState extends State<MapPage> {
   static const Color deepBlue = Color(0xFF2C3E4C);
   static const Color mapBackground = Color(0xFF223442);
   static const Color blueGray = Color(0xFF899FB0);
-
-  static const double localZoomThreshold = 11;
-  static const double regionalZoomThreshold = 8;
-  static const double provinceZoomThreshold = 5;
 
   double _zoom = 12;
 
@@ -56,14 +54,37 @@ class _MapPageState extends State<MapPage> {
   void initState() {
     super.initState();
 
-    _cities = _createCities();
-    _localMarkers = _createLocalMarkers();
-    _regionalMarkers = _createRegionalMarkers();
-    _provinceMarkers = _createProvinceMarkers();
+    _cities = [MapMarkerService.createFallbackMarker()];
+    _localMarkers = MapMarkerService.createLocalMarkers();
+    _regionalMarkers = MapMarkerService.createRegionalMarkers();
+    _provinceMarkers = MapMarkerService.createProvinceMarkers();
 
     _selectedLocation = _cities.first.location;
 
+    _loadGlobalMarkers();
     _initializeUserLocation();
+  }
+
+  Future<void> _loadGlobalMarkers() async {
+    try {
+      final markers = await MapMarkerService.loadGlobalMarkers();
+
+      if (!mounted) return;
+
+      setState(() {
+        _cities = markers;
+
+        if (_markerTier == 3) {
+          _activeMarkers = markers;
+        }
+      });
+
+      if (_markerTier == 3) {
+        _loadMarkerData(markers);
+      }
+    } catch (e) {
+      debugPrint('Failed to load global markers: $e');
+    }
   }
 
   Future<void> _initializeUserLocation() async {
@@ -167,215 +188,6 @@ class _MapPageState extends State<MapPage> {
     _scheduleMarkerUpdate(_zoom);
   }
 
-  List<MapCity> _createCities() {
-    final locations = [
-      const LocationModel(
-        name: 'Makassar',
-        country: 'Indonesia',
-        admin1: 'South Sulawesi',
-        countryCode: 'ID',
-        latitude: -5.1477,
-        longitude: 119.4327,
-        timezone: 'Asia/Makassar',
-      ),
-      const LocationModel(
-        name: 'Jakarta',
-        country: 'Indonesia',
-        admin1: 'Jakarta',
-        countryCode: 'ID',
-        latitude: -6.2088,
-        longitude: 106.8456,
-        timezone: 'Asia/Jakarta',
-      ),
-      const LocationModel(
-        name: 'Singapore',
-        country: 'Singapore',
-        countryCode: 'SG',
-        latitude: 1.3521,
-        longitude: 103.8198,
-        timezone: 'Asia/Singapore',
-      ),
-      const LocationModel(
-        name: 'Bangkok',
-        country: 'Thailand',
-        countryCode: 'TH',
-        latitude: 13.7563,
-        longitude: 100.5018,
-        timezone: 'Asia/Bangkok',
-      ),
-      const LocationModel(
-        name: 'Tokyo',
-        country: 'Japan',
-        countryCode: 'JP',
-        latitude: 35.6762,
-        longitude: 139.6503,
-        timezone: 'Asia/Tokyo',
-      ),
-      const LocationModel(
-        name: 'Seoul',
-        country: 'South Korea',
-        countryCode: 'KR',
-        latitude: 37.5665,
-        longitude: 126.9780,
-        timezone: 'Asia/Seoul',
-      ),
-      const LocationModel(
-        name: 'Beijing',
-        country: 'China',
-        countryCode: 'CN',
-        latitude: 39.9042,
-        longitude: 116.4074,
-        timezone: 'Asia/Shanghai',
-      ),
-      const LocationModel(
-        name: 'Delhi',
-        country: 'India',
-        countryCode: 'IN',
-        latitude: 28.6139,
-        longitude: 77.2090,
-        timezone: 'Asia/Kolkata',
-      ),
-      const LocationModel(
-        name: 'Cairo',
-        country: 'Egypt',
-        countryCode: 'EG',
-        latitude: 30.0444,
-        longitude: 31.2357,
-        timezone: 'Africa/Cairo',
-      ),
-      const LocationModel(
-        name: 'London',
-        country: 'United Kingdom',
-        countryCode: 'GB',
-        latitude: 51.5072,
-        longitude: -0.1276,
-        timezone: 'Europe/London',
-      ),
-      const LocationModel(
-        name: 'Paris',
-        country: 'France',
-        countryCode: 'FR',
-        latitude: 48.8566,
-        longitude: 2.3522,
-        timezone: 'Europe/Paris',
-      ),
-      const LocationModel(
-        name: 'New York',
-        country: 'United States',
-        admin1: 'New York',
-        countryCode: 'US',
-        latitude: 40.7128,
-        longitude: -74.0060,
-        timezone: 'America/New_York',
-      ),
-      const LocationModel(
-        name: 'São Paulo',
-        country: 'Brazil',
-        countryCode: 'BR',
-        latitude: -23.5505,
-        longitude: -46.6333,
-        timezone: 'America/Sao_Paulo',
-      ),
-      const LocationModel(
-        name: 'Sydney',
-        country: 'Australia',
-        admin1: 'New South Wales',
-        countryCode: 'AU',
-        latitude: -33.8688,
-        longitude: 151.2093,
-        timezone: 'Australia/Sydney',
-      ),
-    ];
-
-    return locations.map((location) => MapCity(location: location)).toList();
-  }
-
-  List<MapCity> _createLocalMarkers() {
-    const districts = [
-      ('Mariso', -5.1580, 119.4140),
-      ('Mamajang', -5.1610, 119.4200),
-      ('Tamalate', -5.1850, 119.4160),
-      ('Rappocini', -5.1700, 119.4380),
-      ('Makassar', -5.1419, 119.4278),
-      ('Ujung Pandang', -5.1360, 119.4100),
-      ('Wajo', -5.1320, 119.4150),
-      ('Bontoala', -5.1330, 119.4260),
-      ('Ujung Tanah', -5.1210, 119.4080),
-      ('Kepulauan Sangkarrang', -5.0500, 119.3300),
-      ('Tallo', -5.1150, 119.4300),
-      ('Panakkukang', -5.1600, 119.4450),
-      ('Manggala', -5.1750, 119.4700),
-      ('Biringkanaya', -5.1000, 119.5100),
-      ('Tamalanrea', -5.1100, 119.4800),
-    ];
-
-    return districts.map((district) {
-      return MapCity(
-        location: LocationModel(
-          name: district.$1,
-          country: 'Indonesia',
-          admin1: 'Makassar, South Sulawesi',
-          countryCode: 'ID',
-          latitude: district.$2,
-          longitude: district.$3,
-          timezone: 'Asia/Makassar',
-        ),
-      );
-    }).toList();
-  }
-
-  List<MapCity> _createRegionalMarkers() {
-    const locations = [
-      ('Maros', -5.0050, 119.5720),
-      ('Gowa', -5.2700, 119.4400),
-      ('Takalar', -5.4200, 119.4600),
-      ('Pangkep', -4.8400, 119.5000),
-      ('Barru', -4.4100, 119.6200),
-      ('Parepare', -4.0100, 119.6300),
-      ('Bone', -4.5400, 120.3200),
-      ('Palopo', -2.9900, 120.2000),
-    ];
-
-    return locations.map((item) {
-      return MapCity(
-        location: LocationModel(
-          name: item.$1,
-          country: 'Indonesia',
-          admin1: 'South Sulawesi',
-          countryCode: 'ID',
-          latitude: item.$2,
-          longitude: item.$3,
-          timezone: 'Asia/Makassar',
-        ),
-      );
-    }).toList();
-  }
-
-  List<MapCity> _createProvinceMarkers() {
-    const locations = [
-      ('Makassar', -5.1477, 119.4327, 'South Sulawesi'),
-      ('Manado', 1.4748, 124.8421, 'North Sulawesi'),
-      ('Gorontalo', 0.5435, 123.0568, 'Gorontalo'),
-      ('Palu', -0.8917, 119.8707, 'Central Sulawesi'),
-      ('Kendari', -3.9985, 122.5129, 'Southeast Sulawesi'),
-      ('Mamuju', -2.6748, 118.8868, 'West Sulawesi'),
-    ];
-
-    return locations.map((item) {
-      return MapCity(
-        location: LocationModel(
-          name: item.$1,
-          country: 'Indonesia',
-          admin1: item.$4,
-          countryCode: 'ID',
-          latitude: item.$2,
-          longitude: item.$3,
-          timezone: 'auto',
-        ),
-      );
-    }).toList();
-  }
-
   bool _isSameLocation(LocationModel a, LocationModel b) {
     return (a.latitude - b.latitude).abs() < 0.01 &&
         (a.longitude - b.longitude).abs() < 0.01;
@@ -463,37 +275,23 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  int _getMarkerTier(double zoom) {
-    if (zoom >= localZoomThreshold) return 0;
-    if (zoom >= regionalZoomThreshold) return 1;
-    if (zoom >= provinceZoomThreshold) return 2;
-    return 3;
-  }
-
-  List<MapCity> _getMarkersForTier(int tier) {
-    switch (tier) {
-      case 0:
-        return _localMarkers;
-      case 1:
-        return _regionalMarkers;
-      case 2:
-        return _provinceMarkers;
-      default:
-        return _cities;
-    }
-  }
-
   void _scheduleMarkerUpdate(double zoom) {
     _markerUpdateTimer?.cancel();
 
     _markerUpdateTimer = Timer(const Duration(milliseconds: 350), () {
       if (!mounted) return;
 
-      final tier = _getMarkerTier(zoom);
+      final tier = MapMarkerService.getMarkerTier(zoom);
 
       if (tier == _markerTier) return;
 
-      final markers = _getMarkersForTier(tier);
+      final markers = MapMarkerService.getMarkersForTier(
+        tier: tier,
+        localMarkers: _localMarkers,
+        regionalMarkers: _regionalMarkers,
+        provinceMarkers: _provinceMarkers,
+        globalMarkers: _cities,
+      );
 
       setState(() {
         _markerTier = tier;
@@ -1509,14 +1307,4 @@ class _MapPageState extends State<MapPage> {
       ),
     );
   }
-}
-
-class MapCity {
-  final LocationModel location;
-
-  AirQualityModel? airQuality;
-  bool isLoading = false;
-  String? error;
-
-  MapCity({required this.location});
 }
