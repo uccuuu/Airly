@@ -1,0 +1,230 @@
+[
+    {
+        "id":  "11",
+        "name":  "Aceh",
+        "latitude":  5.5705469629204538,
+        "longitude":  95.340808511871785
+    },
+    {
+        "id":  "12",
+        "name":  "Sumatera Utara",
+        "latitude":  3.5806304901245087,
+        "longitude":  98.671999984435359
+    },
+    {
+        "id":  "13",
+        "name":  "Sumatera Barat",
+        "latitude":  -0.93767013841953961,
+        "longitude":  100.36044388689072
+    },
+    {
+        "id":  "14",
+        "name":  "Riau",
+        "latitude":  0.5177095634585358,
+        "longitude":  101.44583958102103
+    },
+    {
+        "id":  "15",
+        "name":  "Jambi",
+        "latitude":  -1.6039983307773444,
+        "longitude":  103.58357974539332
+    },
+    {
+        "id":  "16",
+        "name":  "Sumatera Selatan",
+        "latitude":  -2.9771570759215562,
+        "longitude":  104.7505301047306
+    },
+    {
+        "id":  "17",
+        "name":  "Bengkulu",
+        "latitude":  -3.8209403998102185,
+        "longitude":  102.28398936428188
+    },
+    {
+        "id":  "18",
+        "name":  "Lampung",
+        "latitude":  -5.4412059322138262,
+        "longitude":  105.2582897734154
+    },
+    {
+        "id":  "19",
+        "name":  "Kepulauan Bangka Belitung",
+        "latitude":  -2.1529207668890473,
+        "longitude":  106.1578880676786
+    },
+    {
+        "id":  "21",
+        "name":  "Kepulauan Riau",
+        "latitude":  0.87616259850619893,
+        "longitude":  104.44522264606071
+    },
+    {
+        "id":  "31",
+        "name":  "Daerah Khusus Ibukota Jakarta",
+        "latitude":  -6.1778015775991157,
+        "longitude":  106.82844443327092
+    },
+    {
+        "id":  "32",
+        "name":  "Jawa Barat",
+        "latitude":  -6.9022247159261223,
+        "longitude":  107.6187597542088
+    },
+    {
+        "id":  "33",
+        "name":  "Jawa Tengah",
+        "latitude":  -6.9934809206805628,
+        "longitude":  110.42024335420945
+    },
+    {
+        "id":  "34",
+        "name":  "Daerah Istimewa Yogyakarta",
+        "latitude":  -7.7947431455008349,
+        "longitude":  110.36728160024607
+    },
+    {
+        "id":  "35",
+        "name":  "Jawa Timur",
+        "latitude":  -7.2455671020872536,
+        "longitude":  112.73916609839064
+    },
+    {
+        "id":  "36",
+        "name":  "Banten",
+        "latitude":  -6.1737073634856454,
+        "longitude":  106.15663472536797
+    },
+    {
+        "id":  "51",
+        "name":  "Bali",
+        "latitude":  -8.6677871486348739,
+        "longitude":  115.23408728305895
+    },
+    {
+        "id":  "52",
+        "name":  "Nusa Tenggara Barat",
+        "latitude":  -8.5814761671330064,
+        "longitude":  116.10975172538652
+    },
+    {
+        "id":  "53",
+        "name":  "Nusa Tenggara Timur",
+        "latitude":  -10.17131484748244,
+        "longitude":  123.60743691005864
+    },
+    {
+        "id":  "61",
+        "name":  "Kalimantan Barat",
+        "latitude":  -0.061003094530619757,
+        "longitude":  109.35334833884026
+    },
+    {
+        "id":  "62",
+        "name":  "Kalimantan Tengah",
+        "latitude":  -2.2168389137766815,
+        "longitude":  113.9187507282804
+    },
+    {
+        "id":  "63",
+        "name":  "Kalimantan Selatan",
+        "latitude":  -3.484313042784926,
+        "longitude":  114.83380115548034
+    },
+    {
+        "id":  "64",
+        "name":  "Kalimantan Timur",
+        "latitude":  -0.500805988208827,
+        "longitude":  117.13935225749547
+    },
+    {
+        "id":  "65",
+        "name":  "Kalimantan Utara",
+        "latitude":  2.8422263029180712,
+        "longitude":  117.37404172923968
+    },
+    {
+        "id":  "71",
+        "name":  "Sulawesi Utara",
+        "latitude":  1.4701280309214388,
+        "longitude":  124.84481101343636
+    },
+    {
+        "id":  "72",
+        "name":  "Sulawesi Tengah",
+        "latitude":  -0.89060903719166973,
+        "longitude":  119.8710737989323
+    },
+    {
+        "id":  "73",
+        "name":  "Sulawesi Selatan",
+        "latitude":  -5.1390844097299526,
+        "longitude":  119.45236967094256
+    },
+    {
+        "id":  "74",
+        "name":  "Sulawesi Tenggara",
+        "latitude":  -4.0247397026846663,
+        "longitude":  122.54045915103508
+    },
+    {
+        "id":  "75",
+        "name":  "Gorontalo",
+        "latitude":  0.52390623701587447,
+        "longitude":  123.07745587796072
+    },
+    {
+        "id":  "76",
+        "name":  "Sulawesi Barat",
+        "latitude":  -2.664913765308631,
+        "longitude":  118.85279559870158
+    },
+    {
+        "id":  "81",
+        "name":  "Maluku",
+        "latitude":  -3.6944133689812366,
+        "longitude":  128.18270283928081
+    },
+    {
+        "id":  "82",
+        "name":  "Maluku Utara",
+        "latitude":  0.75585814337694079,
+        "longitude":  127.60980236944845
+    },
+    {
+        "id":  "91",
+        "name":  "Papua",
+        "latitude":  -2.536300864438473,
+        "longitude":  140.71502399915792
+    },
+    {
+        "id":  "92",
+        "name":  "Papua Barat",
+        "latitude":  -0.91835080784201162,
+        "longitude":  134.03048752217148
+    },
+    {
+        "id":  "93",
+        "name":  "Papua Selatan",
+        "latitude":  -8.508696154665504,
+        "longitude":  140.40967635178788
+    },
+    {
+        "id":  "94",
+        "name":  "Papua Tengah",
+        "latitude":  -3.3633658641057012,
+        "longitude":  135.50389107766932
+    },
+    {
+        "id":  "95",
+        "name":  "Papua Pegunungan",
+        "latitude":  -4.0993068017931256,
+        "longitude":  138.94314903715775
+    },
+    {
+        "id":  "96",
+        "name":  "Papua Barat Daya",
+        "latitude":  -0.881124482673792,
+        "longitude":  131.28763959924163
+    }
+]

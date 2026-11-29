@@ -11,6 +11,7 @@ import '../services/air_quality_service.dart';
 import '../services/geocoding_service.dart';
 import '../models/map_city.dart';
 import '../services/map_marker_service.dart';
+import '../services/indonesia_map_marker_service.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
@@ -35,6 +36,9 @@ class _MapPageState extends State<MapPage> {
   late List<MapCity> _localMarkers;
   late List<MapCity> _regionalMarkers;
   late List<MapCity> _provinceMarkers;
+
+  IndonesiaMarkerSet? _indonesiaMarkers;
+  LatLngBounds? _visibleBounds;
 
   List<MapCity> _activeMarkers = [];
 
@@ -62,7 +66,20 @@ class _MapPageState extends State<MapPage> {
     _selectedLocation = _cities.first.location;
 
     _loadGlobalMarkers();
+    _loadIndonesiaMarkers();
     _initializeUserLocation();
+  }
+
+  Future<void> _loadIndonesiaMarkers() async {
+    final markers = await IndonesiaMapMarkerService.load();
+
+    if (!mounted) return;
+
+    setState(() {
+      _indonesiaMarkers = markers;
+    });
+
+    _scheduleMarkerUpdate(_zoom);
   }
 
   Future<void> _loadGlobalMarkers() async {
@@ -199,6 +216,9 @@ class _MapPageState extends State<MapPage> {
       ..._localMarkers,
       ..._regionalMarkers,
       ..._provinceMarkers,
+      ...?_indonesiaMarkers?.provinces,
+      ...?_indonesiaMarkers?.regencies,
+      ...?_indonesiaMarkers?.districts,
     ];
 
     for (final city in allMarkers) {
@@ -283,15 +303,31 @@ class _MapPageState extends State<MapPage> {
 
       final tier = MapMarkerService.getMarkerTier(zoom);
 
-      if (tier == _markerTier) return;
+      List<MapCity> markers;
 
-      final markers = MapMarkerService.getMarkersForTier(
-        tier: tier,
-        localMarkers: _localMarkers,
-        regionalMarkers: _regionalMarkers,
-        provinceMarkers: _provinceMarkers,
-        globalMarkers: _cities,
-      );
+      if (zoom < MapMarkerService.provinceZoomThreshold ||
+          _indonesiaMarkers == null) {
+        markers = _cities;
+
+        if (_visibleBounds != null) {
+          markers = IndonesiaMapMarkerService.filterByViewport(
+            markers: markers,
+            bounds: _visibleBounds!,
+          );
+        }
+      } else {
+        markers = IndonesiaMapMarkerService.getMarkersForZoom(
+          zoom: zoom,
+          markers: _indonesiaMarkers!,
+        );
+
+        if (_visibleBounds != null) {
+          markers = IndonesiaMapMarkerService.filterByViewport(
+            markers: markers,
+            bounds: _visibleBounds!,
+          );
+        }
+      }
 
       setState(() {
         _markerTier = tier;
@@ -309,7 +345,37 @@ class _MapPageState extends State<MapPage> {
 
     if (pending.isEmpty) return;
 
-    for (final marker in pending) {
+    final center = _mapReady ? _mapController.camera.center : null;
+
+    pending.sort((a, b) {
+      final aSelected = _isSameLocation(a.location, _selectedLocation);
+      final bSelected = _isSameLocation(b.location, _selectedLocation);
+
+      if (aSelected != bSelected) {
+        return aSelected ? -1 : 1;
+      }
+
+      if (center == null) return 0;
+
+      final aDistance =
+          (a.location.latitude - center.latitude) *
+              (a.location.latitude - center.latitude) +
+          (a.location.longitude - center.longitude) *
+              (a.location.longitude - center.longitude);
+
+      final bDistance =
+          (b.location.latitude - center.latitude) *
+              (b.location.latitude - center.latitude) +
+          (b.location.longitude - center.longitude) *
+              (b.location.longitude - center.longitude);
+
+      return aDistance.compareTo(bDistance);
+    });
+
+    const maxRequestsPerUpdate = 20;
+    final batch = pending.take(maxRequestsPerUpdate).toList();
+
+    for (final marker in batch) {
       marker.isLoading = true;
       marker.error = null;
     }
@@ -322,13 +388,15 @@ class _MapPageState extends State<MapPage> {
 
     Future<void> worker() async {
       while (true) {
-        if (index >= pending.length) return;
+        if (index >= batch.length) return;
 
         final currentIndex = index++;
-        final city = pending[currentIndex];
+        final city = batch[currentIndex];
 
         try {
-          final data = await AirQualityService.getAirQuality(city.location);
+          final data = await AirQualityService.getMarkerAirQuality(
+            city.location,
+          );
 
           city.airQuality = data;
           city.error = null;
@@ -342,11 +410,11 @@ class _MapPageState extends State<MapPage> {
         } catch (e) {
           city.error = 'Unable to load AQI';
           city.isLoading = false;
-        }
 
-        if (_isSameLocation(city.location, _selectedLocation)) {
-          _selectedLoading = false;
-          _selectedError = 'Unable to load air quality data';
+          if (_isSameLocation(city.location, _selectedLocation)) {
+            _selectedLoading = false;
+            _selectedError = 'Unable to load air quality data';
+          }
         }
 
         if (mounted) {
@@ -1265,6 +1333,7 @@ class _MapPageState extends State<MapPage> {
               onMapReady: _onMapReady,
               onPositionChanged: (camera, hasGesture) {
                 _zoom = camera.zoom;
+                _visibleBounds = camera.visibleBounds;
                 _scheduleMarkerUpdate(camera.zoom);
               },
             ),
